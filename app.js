@@ -21,13 +21,14 @@ const short=['数据预处理','湿地时空变化','景观格局分析','驱动
 const status=i=>`<small class="status s${i}">${chapters[i][1]}</small>`
 function flow(i){return `<dl>${['输入','处理','产出','衔接'].map((a,j)=>`<dt>${a}</dt><dd>${link(chapters[i][j+3])}</dd>`).join('')}</dl>`}
 const full=['湿地面积','斑块数 NP','最大斑块指数 LPI','平均斑块面积 MPS','斑块结合度 COHESION','蔓延度 CONTAG','香农多样性 SHDI']
+let relief=true
 function county(){
  const y=year-2000
  return `<div class="county"><div class="maptitle"><strong>${year}</strong>湿地分布</div>
  <div class="north">N<svg viewBox="0 0 20 26"><path d="M10 2 2 24l8-5 8 5Z"/><path d="M10 2V19L2 24Z" fill="currentColor"/></svg></div>
- <div class="geo"><img src="assets/${year}.webp?v=2" alt="${year} 年若尔盖县 TPLUCD 二级分类缩绘图">
+ <div class="geo${relief?' relief':''}"><img src="assets/${year}.webp?v=2" alt="${year} 年若尔盖县 TPLUCD 二级分类缩绘图">
  <a class="locator" href="#event" aria-label="查看分离与重连研究区"><span>连接区 ↗</span></a></div>
- <div class="legend"><i></i>湿地类<i></i>水体<i></i>其他地类</div></div>`
+ <div class="layerbar"><div class="legend"><i></i>湿地类<i></i>水体<i></i>其他地类</div><button class="terrain" data-relief aria-pressed="${relief}" aria-label="地形阴影" title="切换地形阴影"><span></span>地形阴影</button></div></div>`
 }
 function seriesOf(j){return j===0?data.land.map(a=>a[0]):data.metrics[hood].map(a=>a[j-1])}
 function controller(){return `<div class="row slider"><button data-year="${year-1}" ${year===2000?'disabled':''} aria-label="上一年">‹</button>
@@ -107,6 +108,7 @@ const notes=[
 ]
 function sourceLine(s){return `<div class="citation"><a href="#sources">查来源 ↗</a><span>${s}</span></div>`}
 function termSource(k,i){
+ if(k==='网格对齐')return '原始网格与投影核验.csv、原始网格关键位置.csv、23-核查原始网格与投影.py。网站另核对 21 个年份的县域土地覆盖图及两级分类图，共 63 份栅格的坐标变换。'
  const fi=factors.findIndex(a=>a[0]===k)
  if(fi>=0){
  const n=Object.keys(data.facRows).find(n=>n.includes(k)||k==='局部连通性'&&n.includes('COHESION'))
@@ -122,7 +124,7 @@ function termSource(k,i){
  'Landsat 8':'陆地卫星 / 判水汇总与气溶胶敏感性.csv、局部多尺度统计.csv。',
  'MNDWI':'陆地卫星 / 关键格逐景记录.csv · 核查说明.md。','NDWI':'陆地卫星 / 核查说明.md。','NDMI':'分离与重连作图数据 · 两点同景光谱，2014-07-26 与 2015-07-29。','Sentinel-2':'分离与重连作图数据 · 重连角点夏季光谱。','Sen 斜率':'趋势与阶段分解 · 全期趋势 H2。','ERA5-Land':'分离与重连作图数据 · 事件期水分变化。','TerraClimate':'分离与重连作图数据 · 事件期水分变化。','HydroSHEDS':'原生流向交汇.csv · A 与 N 行。','FRAGSTATS':'景观格局分析 / 说明.md、景观格局同口径复核 · 复核结论。','响应变量':notes[1],'五年滑动窗口':'五期空间一致性与异常核查 · 主体选择，第 7 行。','时间回测':notes[4]+' 五期空间一致性与异常核查 · 主体选择。','ArcGIS Pro':'景观格局分析 / 出图数据 / 取数说明.md。','WPS':notes[2]})[k]||notes[i]
 }
-function sources(){return page(-1,crumb()+'<h1>数据来源与核验</h1><p class="lead">主线使用若尔盖县 2000—2020 年 TPLUCD 两级分类。地图由项目分类栅格缩绘，统计值读取项目成果表。</p>'+
+function sources(){return page(-1,crumb()+'<h1>数据来源与核验</h1><p class="lead">主线使用若尔盖县 2000—2020 年 TPLUCD 两级分类。地图由项目分类栅格缩绘，统计值读取项目成果表。<a href="#term/网格对齐">查看源图与县域图格距对照 ↗</a></p>'+
  '<h2>哪些数字经过复算</h2><p>网站核验程序读取县界和 42 张年度分类图，按 WGS84 椭球和县界相交比例计算面积。再按年度对叠分类，重建转移矩阵，用两套邻域重新标记斑块。下表列的是网站复算值与项目原表之间的最大绝对差。</p>'+
  table(['复算项目','范围','最大绝对差'],[['地类面积 (km²)','21 年 × 15 类',Math.max(data.report.一级面积,data.report.二级面积).toExponential(2)],['转移矩阵 (km²)','50 组，含合计',Math.max(data.report.m1,data.report.m2).toExponential(2)],['一级湿地变化 (km²)','25 个时段',data.report.变化.toExponential(2)],['最大斑块面积 (km²)','两套邻域',data.report.最大斑块面积.toExponential(2)],...labels.slice(1).map(k=>[k,'21 年 × 2 套邻域',data.report[k]===0?'0':data.report[k].toExponential(2)])])+
  '<p>全县 CONTAG 与 SHDI 在两套邻域中重复列出。表格按列取舍小数，图上的坐标刻度、交互控件与页面编号供阅读使用。另按分类对照表，将项目中的 21 张 TPLUCD 土地覆盖图逐格与二级分类核对，再与一级分类核对。文件一致性不能确定野外地类或实际操作者。</p>'+
@@ -130,7 +132,7 @@ function sources(){return page(-1,crumb()+'<h1>数据来源与核验</h1><p clas
  '<p>取自「景观格局同口径复核」工作簿的复核结论。网站另查了逐项复核的差值和允许误差。另按两端分类重建了损失、新增、保持及其他状态，与 375 张变化图逐格一致。</p>'+
  '<h2>如何查回原表</h2><p>以下工作簿都在项目的「二次处理（2）」目录中。网站只发布展示资料，原工作簿和脚本保留在本地。</p>'+
  origins.map((f,i)=>`<div class="record"><strong>${['面积、地类与矩阵','逐年六项指标','斑块面积与增减','连接位置和试验','驱动因子覆盖','产品对照','趋势统计','独立复核'][i]}</strong><span>${f}</span></div>`).join('')+
- '<h2>专题、方案与旧版</h2><p>分离与重连专题另查「景观格局分析 / 出图数据」中的 06-水分背景对照、07-水文连通核查，以及「趋势与连通位置」下的分离与重连分析.md。专题换格为项目模拟，降水与光谱为对照记录，均与年度分类分列。</p><p>术语定义、操作指引和研究解读由网站整理。当前驱动分析只展示资料核查。方法设计取自技术路线图和数据整理.xlsx，未来方案没有当作已完成的模型成果。</p><p><a href="#archive">旧版三分类记录 ↗</a> 依据「二次处理 / 08_情景预测_CNN-LSTM」的预测数据说明及「10_论文统计表」中表 4、9、10、11、12。旧版、气象及光谱数字按项目记录核对，未重训模型或重处理卫星场景。</p><p><a href="https://www.openstreetmap.org/copyright">河道与道路参考 © OpenStreetMap 贡献者 ↗</a></p>')}
+ '<h2>地图与地形背景</h2><p>地形阴影来自项目的 Copernicus DEM GLO-30 高程图，按县域分类图的行列对齐后缩绘。各年共享同一份地形底图。关闭「地形阴影」即可单独查看地类颜色。页边等高线取自该图东南部，经过平滑、裁切与缩放，仅作背景装饰。</p><p class="source"><a href="https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM">Copernicus DEM GLO-30 ↗</a> · produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</p><h2>专题、方案与旧版</h2><p>分离与重连专题另查「景观格局分析 / 出图数据」中的 06-水分背景对照、07-水文连通核查，以及「趋势与连通位置」下的分离与重连分析.md。专题换格为项目模拟，降水与光谱为对照记录，均与年度分类分列。</p><p>术语定义、操作指引和研究解读由网站整理。当前驱动分析只展示资料核查。方法设计取自技术路线图和数据整理.xlsx，未来方案没有当作已完成的模型成果。</p><p><a href="#archive">旧版三分类记录 ↗</a> 依据「二次处理 / 08_情景预测_CNN-LSTM」的预测数据说明及「10_论文统计表」中表 4、9、10、11、12。旧版、气象及光谱数字按项目记录核对，未重训模型或重处理卫星场景。</p><p><a href="https://www.openstreetmap.org/copyright">河道与道路参考 © OpenStreetMap 贡献者 ↗</a></p>')}
 function table(heads,rows,kind=''){
  const classes=heads.map((_,j)=>j===0?'name':kind==='matrix'||rows.every(r=>/^[-+−]?[\d,.]+(e[+-]?\d+)?$/.test(String(r[j])))?'numeric':kind==='factors'&&j===2?'long':'text')
  return `<div class="scroll" tabindex="0"><table class="${kind}"><thead><tr>${heads.map((n,j)=>`<th scope="col" class="${classes[j]}">${n}</th>`).join('')}</tr></thead><tbody>${rows.map((row,i)=>`<tr>${row.map((v,j)=>`<td class="${classes[j]}">${kind==='matrix'&&j?`<button data-cell="${i}-${j-1}">${v}</button>`:v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${kind==='matrix'?'<div id="cell" aria-live="polite"></div>':''}`
@@ -151,7 +153,7 @@ function entry(k){
  const {i,desc,example,tool,alias}=terms[k],c=chapters[i]
  const m=['NP','LPI','MPS','COHESION','CONTAG','SHDI'].indexOf(k)
  const related=keys.filter(a=>a!==k&&[desc,example,tool].join('').includes(a))
- return page(i,`${crumb(chapter(i))}<div class="kicker">术语索引　/　${short[i]}</div><h1>${k}</h1>${alias?`<small>${alias}</small>`:''}<p class="lead">${link(desc,k)}</p><h2>${['PyTorch','xarray'].includes(k)?'可选用法，未确认项目采用':i>=4&&!['面积误差','总体精度','Kappa'].includes(k)?'技术路线中的用途':i>=4?'旧版三分类回测':'在若尔盖怎么看'}</h2><p>${link(example,k)}</p>
+ return page(i,`${crumb(chapter(i))}<div class="kicker">术语索引　/　${short[i]}</div><h1>${k}</h1>${alias?`<small>${alias}</small>`:''}<p class="lead">${link(desc,k)}</p><h2>${['PyTorch','xarray'].includes(k)?'可选用法，未确认项目采用':i>=4&&!['面积误差','总体精度','Kappa'].includes(k)?'技术路线中的用途':i>=4?'旧版三分类回测':'在若尔盖怎么看'}</h2><p>${link(example,k)}</p>${k==='网格对齐'?gridEvidence():''}
  ${m>=0?chart(data.metrics[8].map(a=>a[m]),20,digits[m+1],m+1)+goto('atlas/2020/'+(m+1),'逐年比较'+k+' · 八邻域与四邻域'):''}
  <h2>${i>=3?'可选操作方法':'操作说明'}</h2><p>${link(tool,k)}</p>
  <h2>在技术路线中的位置</h2><p>${chapter(i)}　${link(c[6],k)}</p>
@@ -226,6 +228,12 @@ app.onclick=e=>{
  const a=e.target.closest('[data-point],button')
  if(!a)return
  const d=a.dataset
+ if(d.relief!==undefined){
+  relief=!relief
+  $('.geo').classList.toggle('relief',relief)
+  a.setAttribute('aria-pressed',String(relief))
+  return
+ }
  if(d.cell){
  const [r,c]=d.cell.split('-').map(Number), names=classNames[level], col=String.fromCharCode(66+c),row=3+period*(names.length+3)+r
  $('#cell').textContent=(names[r]||'期末合计')+' → '+(names[c]||'期初合计')+'　'+col+row+' = '+(level?data.m2:data.m1)[period][r][c]+' km²'
@@ -261,3 +269,19 @@ app.onchange=e=>{
 window.onhashchange=()=>render()
 document.addEventListener('click',e=>{let a=e.target.closest('a');if(a&&a.hash&&a.hash===location.hash&&!e.defaultPrevented){if(a.hash==='#route')$('#route').scrollIntoView();else window.scrollTo(0,0)}})
 render()
+function gridEvidence(){
+ return `<h2>同一地点，两种网格</h2>
+ <p>以 2019 年旧断点 A 为例。发布方将 TPLUCD 标为 30 m 级产品。源图用经纬度划格，项目把分类用最近邻方式重采样到统一的县域投影网格。</p>
+ ${table(['A 点所在格','TPLUCD 源图','项目县域图'],[
+ ['坐标系','EPSG:4326','EPSG:3857'],
+ ['坐标步长（绝对值）','约 0.000269495°','30 m'],
+ ['东西宽度（约）','24.93 m','24.93 m'],
+ ['南北长度（约）','29.89 m','24.81 m'],
+ ['椭球面面积（约）','745.20 m²','618.60 m²']
+ ])}
+ <p class="source">网站复算 · 以 A 的县域格心定位对应源格。宽和长分别取两组对边中点间的椭球距离，面积由四角坐标计算。数字只代表这里的两个格子。</p>
+ <h2>为什么有 969 对重复行</h2>
+ <p>县域图在南北方向采样更密。把 5,778 行的格心映回源图，对应 4,809 个不同的源行。相邻两行有时会取到同一行源数据。增加的行数没有增加独立观测。</p>
+ <p>项目核查了 2014、2015、2018、2019、2020 年。去掉重复行后，四邻域、八邻域下两片主体的连接状态均与对应的项目图一致。</p>
+ <p class="source"><a href="https://doi.org/10.5281/zenodo.13989241">TPLUCD 发布记录 ↗</a>　<a href="https://proj.org/en/stable/operations/projections/webmerc.html">Web Mercator 投影说明 ↗</a></p>`
+}

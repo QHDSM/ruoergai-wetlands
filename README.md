@@ -16,4 +16,4 @@
 
 `research.js` 存放章节和术语。章节数组依次包括标题、进度、问题、输入、处理、产出、衔接、关联术语、三组标题与正文、来源。`data.js` 为图表与局部示意所用的展示数据，年度地图为缩绘的 WebP 文件。交互与样式分别在 `app.js` 和 `style.css` 中。
 
-县域地图按 6 × 6 格汇总显示，原分辨率统计见图表。首页显示项目真实年度分类图，图中蓝色代表湿地类，青色代表水体。研究范围、统计口径和对照资料见[来源与核验](https://qhdsm.github.io/ruoergai-wetlands/#sources)。
+县域地图按 6 × 6 格汇总显示，原分辨率统计见图表。首页显示项目真实年度分类图，图中蓝色代表湿地类，青色代表水体。地形阴影可以开关，页边等高线取自项目 Copernicus DEM GLO-30 高程图局部。县域图的 30 m 为 EPSG:3857 投影格距。[网格说明](https://qhdsm.github.io/ruoergai-wetlands/#term/网格对齐)列出源图与项目图的差别。研究范围、统计口径和对照资料见[来源与核验](https://qhdsm.github.io/ruoergai-wetlands/#sources)。

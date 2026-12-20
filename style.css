@@ -125,3 +125,36 @@ td,th,.matrix td,.matrix th{font-size:13px;padding:9px 11px}
 @media(max-width:740px){nav{gap:18px}.toc{margin-top:10px}.toc a strong svg{display:none}}
 @media(max-width:500px){.figures button small{display:block;white-space:normal}.row.tools{row-gap:10px}}
 
+
+/* County relief and the contour motif in the page margins */
+body{isolation:isolate;background:#fff}
+body:before,body:after,.front:before,.front:after{content:"";pointer-events:none;position:fixed;z-index:-1}
+body:before{inset:0;background:linear-gradient(90deg,#e9f2fc 0%,#fff 17%,#fff 81%,#eaf4fb)}
+body:after{inset:0;background:url(assets/contours.svg) left center/cover;opacity:.15;mask-image:linear-gradient(90deg,#000,transparent 15%,transparent 84%,#000)}
+header{background:rgba(255,255,255,.96);backdrop-filter:blur(14px)}
+.front{position:relative;isolation:isolate}
+.front:before,.front:after{position:absolute;left:calc(50% - 50vw);width:100vw;inset-block:0}
+.front:before{background:radial-gradient(ellipse at 21% 26%,#fff 1%,#ffffffa6 28%,transparent 58%),linear-gradient(120deg,#d8eaf9 0%,#f6fbff 39%,#d2e9f9 73%,#b9d9f1 100%);border-bottom:1px solid #ccdeef}
+.front:after{background:url(assets/contours.svg) right 50%/min(77vw,1310px) auto no-repeat,url(assets/contours.svg) left -235px top -75px/1020px auto no-repeat;opacity:.35;mask-image:linear-gradient(90deg,#000 0%,#0002 10%,transparent 24%,transparent 35%,#000b 55%,#000 100%)}
+main{overflow:clip}
+.readout{background:#ffffffdf;border:1px solid #d5e3f0;box-shadow:0 8px 28px #2154850c;padding:18px 22px 16px;border-radius:12px}
+.mapframe{border:1px solid #c5daed;box-shadow:0 12px 36px #18477417}
+.county{background-color:#f7fbff;background-image:linear-gradient(0deg,#a6c9e43d 1px,transparent 1px),linear-gradient(90deg,#a6c9e43d 1px,transparent 1px),radial-gradient(ellipse at 45% 40%,white,#edf6ff);background-size:10% 12.5%,10% 12.5%,cover}
+.geo img{filter:drop-shadow(0 1px 1px #4b728f38)}
+.geo.relief:after{position:absolute;content:"";inset:0;background:url(assets/relief.webp) center/100% 100%;pointer-events:none;opacity:.61}
+.locator{z-index:1}
+.layerbar{display:flex;justify-content:space-between;align-items:center;margin:9px 21px 0;gap:7px;flex-wrap:wrap}
+.layerbar .legend{margin:0}
+.terrain{display:flex;align-items:center;gap:7px;font-size:13px;color:#284c73;line-height:2.1}
+.terrain span{width:26px;height:15px;border-radius:10px;position:relative;background:#8595a4}
+.terrain span:after{content:'';position:absolute;top:2px;left:2px;border-radius:50%;width:11px;height:11px;background:white}
+.terrain[aria-pressed=true] span{background:#135db4}
+.terrain[aria-pressed=true] span:after{left:13px}
+.roadmap{border:none}.toc a{background:#ffffffef}.toc a:hover{background:#f5faff}.feature{background:linear-gradient(105deg,#eff7ff 40%,#e4f2ff90),url(assets/contours.svg) right 30%/620px auto no-repeat}
+footer{background:#f4f8fd}
+@media(max-width:1100px){.readout{padding:14px 16px}.intro p{font-size:15px}.front:after{opacity:.25}.geo{width:76%}}
+@media(max-width:950px){.layerbar{margin-inline:12px}.layerbar .legend i{margin-left:4px}.intro p{font-size:14px}.readout select{font-size:12px}.readout .row{font-size:13px}}
+@media(max-width:735px){.front:before{background:linear-gradient(155deg,#fafdff 5%,#e5f2ff 35%,#c9e3f7 68%,#f0f8ff)}.front:after{background-position:40% top,right bottom;background-size:cover,cover;background-image:url(assets/contours.svg);mask-image:linear-gradient(145deg,#0001 5%,#0004 23%,#000 55%);opacity:.22}.front .intro p{font-size:14px}.readout{padding:14px 14px 12px;margin-top:14px}.layerbar .legend{font-size:12px}.layerbar .legend i{width:10px;height:10px}.terrain{font-size:12px;gap:5px}.layerbar{margin:8px 11px 0}.toc a{padding-inline:6px;background:transparent}.toc a strong svg{display:none}}
+@media(max-width:530px){nav{gap:5px}nav a span{display:none}nav a{font-size:14px} .front .intro p{line-height:1.8}}
+@media(max-width:390px){.front .intro p{font-size:13px}.layerbar{margin-inline:7px}.terrain,.layerbar .legend{font-size:11px}.layerbar .legend{gap:3px}.layerbar .legend i{margin-left:3px}.readout .row{font-size:12px}.readout select{max-width:48%}}
+
