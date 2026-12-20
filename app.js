@@ -144,15 +144,19 @@ const goto=(to,title)=>`<a class="go" href="#${to}">${title} ${arrow}</a>`
 const stepURL=(i,j)=>'step/'+(i+1)+'/'+(j+1)
 const planned=(i,j)=>i>=4||i===3&&j>=2
 const procedureIndex=i=>`<div class="procindex">${workflow[i].map(([name],j)=>`<a href="#${stepURL(i,j)}"><b>${no(j)}</b><span>${name}${i===3?`<small>${j<2?'已核查':'方案'}</small>`:''}</span></a>`).join('')}</div>`
+const handoffs=[
+ '用年度分类图和面积权重，逐年统计湿地增减。',
+ '用核准的逐年面积表，核对同年湿地斑块的面积之和。',
+ '拟将期初局部格局与湿地损失、新增位置按格网配对。',
+ '拟用配对后的格网样本和筛选出的因子训练、验证模型。',
+ '拟用通过回测的模型比较不同气候和放牧情景。'
+]
 function overview(){
- const node=(i,label)=>chapter(i,`<strong>${no(i)}　${short[i]}</strong><span>${label}</span>`)
- return page(-1,`${crumb()}<h1>技术路线</h1><p class="lead">六个环节，${workflow.flat().length} 个步骤。点环节查看完整操作，或从下方目录直接进入某一步。</p>
- <div class="branches">
- ${node(0,'年度分类图 · 逐格面积权重')}
- <div class="fork"><div>${node(1,'两年叠加，识别损失和新增')}<small>↓　变化位置与面积</small></div><div>${node(2,'逐年识别斑块，追踪连接')}<small>↓　期初局部格局待提取</small></div></div>
- ${node(3,'核查资料，准备配对格网样本')}
- <div class="tail">${node(4,'比较预测误差与变量贡献')}${arrow}${node(5,'比较气候和放牧条件')}</div></div>
- <p>环节 02 的面积表用来核对环节 03 的斑块总面积。两条线都读环节 01 的年度图。到环节 04，再把变化位置与期初状态按格网和年份配对。</p>
+ return page(-1,`${crumb()}<h1>技术路线</h1><p class="lead">六个环节，${workflow.flat().length} 个步骤。点击环节查看操作，点击箭头查看下一环节怎样使用前一步的结果。</p>
+ <ol class="sequence" aria-label="研究顺序">${chapters.map((c,i)=>`<li>
+ <a class="stage-link" href="#step/${i+1}"><b>${no(i)}</b><strong>${c[0]}</strong><span>${workflow[i].length} 步</span>${status(i)}${arrow}</a>
+ ${i<handoffs.length?`<a class="handoff" href="#${stepURL(i+1,0)}"><span>${arrow}</span>${handoffs[i]}</a>`:''}
+ </li>`).join('')}</ol>
  ${chapters.map((c,i)=>`<section class="part"><h2>${no(i)}　${chapter(i)} ${status(i)}</h2>${flow(i)}${procedureIndex(i)}${goto('step/'+(i+1),'完整阅读 · '+workflow[i].length+' 步')}</section>`).join('')}`)
 }
 const classTable=()=>table(['一级分类','一级码','二级分类','二级码','TPLUCD 原码'],data.codes.map(([a,b,c,d,e])=>[b,a,term(d),c,e]))
@@ -202,7 +206,8 @@ function procedure(i,j,[name,input,tool,why,steps,result,next,source]){
  <h3>原理</h3><p>${link(why)}</p>
  <h3>${plan?'拟处理过程':'处理过程'}</h3><ol>${steps.split('~').map(s=>`<li>${link(s)}</li>`).join('')}</ol>
  <div class="outcome"><strong>${plan?'预计产出':'得到什么'}</strong><p>${link(result)}</p><strong>下一步怎么用</strong><p>${link(next)}</p></div>
- ${sourceLine(source)}${supplement(i,j)}</section>`
+ ${sourceLine(source)}${supplement(i,j)}
+ ${j===workflow[i].length-1&&i<handoffs.length?goto(stepURL(i+1,0),'下一环节　'+no(i+1)+'　'+chapters[i+1][0]):''}</section>`
 }
 const changeFile='湿地时空变化 / 若尔盖县2000—2020年两级分类与湿地变化.xlsx'
 const folders=[
