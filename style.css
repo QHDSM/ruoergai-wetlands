@@ -158,3 +158,63 @@ footer{background:#f4f8fd}
 @media(max-width:530px){nav{gap:5px}nav a span{display:none}nav a{font-size:14px} .front .intro p{line-height:1.8}}
 @media(max-width:390px){.front .intro p{font-size:13px}.layerbar{margin-inline:7px}.terrain,.layerbar .legend{font-size:11px}.layerbar .legend{gap:3px}.layerbar .legend i{margin-left:3px}.readout .row{font-size:12px}.readout select{max-width:48%}}
 
+
+/* Technical route */
+.branches{padding:24px;background:linear-gradient(105deg,#f2f8ffef,#e7f3fbe6),url(assets/contours.svg) center/cover;border:1px solid #d8e5f2;border-radius:8px;text-align:center}
+.branches a{display:block;background:#fff;border:1px solid #bed2e6;border-radius:6px;padding:10px 8px;font-size:16px}
+.branches a:hover{border-color:var(--blue);background:#f5fbff}
+.branches>a{max-width:420px;margin:auto;background:#174a80;color:white;border-color:#174a80}
+.branches>a:hover{background:#0d3a6b}
+.branches span,.branches small{display:block;font-size:14px}
+.branches span{opacity:.87}
+.fork,.tail{display:grid;align-items:center;gap:16px;grid-template-columns:1fr 1fr}
+.fork{padding:0 0 10px;align-items:stretch}
+.fork>div{display:flex;flex-direction:column}
+.fork a{flex:1}
+.fork small{margin-top:6px;color:#285177}
+.fork>div:before{content:"↙";color:#4279af;line-height:1.6}
+.fork>div+div:before{content:"↘"}
+.tail{grid-template-columns:1fr auto 1fr;gap:8px;margin-top:24px;position:relative}
+.tail:before{content:"↓";position:absolute;top:-25px;left:23%;color:#4279af}
+.procindex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;margin:20px 0 26px;font-size:15px}
+.procindex a{display:flex;gap:10px;align-items:baseline;line-height:1.6;padding:11px 3px;border-bottom:1px solid var(--line)}
+.procindex b{color:var(--blue);font:700 13px var(--digits)}
+.procindex a:hover{background:var(--wash)}
+.procindex small{margin-left:8px;white-space:nowrap}
+.trail{display:grid;grid-template-columns:auto 1fr;gap:8px 19px;font-size:15px;margin:20px 0;color:#38516c}
+.trail b{color:#123962}
+.procedure{border-top:2px solid #b3cfe9;padding:21px 0 0;margin-top:38px;overflow-wrap:anywhere;scroll-margin-top:16px}
+.procedure>.row{font-size:14px;color:var(--muted)}
+.procedure .opnum{color:#155b9f;font-weight:700}
+.procedure h2{margin:7px 0 18px;font-size:25px}
+.procedure dl{margin:0 0 21px}
+.procedure h3,.moretext h3{font-size:18px;line-height:1.6;margin:20px 0 6px}
+.procedure p{margin:4px 0 12px}
+.procedure ol{list-style:none;counter-reset:process;padding:0;margin:6px 0 23px;color:#354a63}
+.procedure li{counter-increment:process;position:relative;padding:4px 0 6px 38px;line-height:1.95}
+.procedure li:before{content:counter(process);position:absolute;top:8px;left:0;width:24px;line-height:24px;text-align:center;border-radius:50%;background:#e6f0fb;color:#1a5798;font-size:14px;font-weight:700}
+.outcome{padding:17px 22px;background:linear-gradient(115deg,#eef7fa,#f7fafc);border-left:3px solid #417d94}
+.outcome strong{color:#21516a}
+.outcome p:last-child{margin-bottom:0}
+.worked{background:#f4f8fe;border:1px solid #d4e2f3;border-radius:7px;padding:22px;margin:26px 0}
+.worked h3{margin:0 0 12px}.worked .row{gap:6px;flex-wrap:wrap;margin-bottom:16px}.worked .row h3{margin:0}
+.worked table{background:white}.worked small{display:block;margin-bottom:12px}
+.twolinks{display:flex;gap:12px;flex-wrap:wrap;margin-top:15px}
+.twolinks .go{flex:auto;background:#fff;margin:0;gap:10px;border:1px solid #dbe8f4}
+.moretext{border-block:1px solid var(--line);margin:26px 0;padding:15px 0}
+.moretext summary{cursor:pointer;color:#164f92;font-weight:700}
+@media(max-width:760px){
+.procindex{grid-template-columns:1fr;margin:14px 0 20px}.procindex a{padding:8px 2px}
+.procedure{margin-top:26px;padding-top:15px}.procedure h2{font-size:21px}
+.trail{gap:8px 12px;font-size:14px}
+.procedure dl{grid-template-columns:1fr;gap:4px;padding:14px 16px}
+.procedure dt:nth-of-type(2){margin-top:8px}
+.procedure li{padding-left:31px}
+.outcome,.worked{padding:14px}.branches{padding:12px 8px}
+.branches a{font-size:14px;padding:9px 4px}
+.fork{gap:7px}.branches span,.branches small{font-size:12px}
+.tail{grid-template-columns:1fr;gap:3px}
+.tail:before{left:49%}.tail svg{transform:rotate(90deg);justify-self:center}
+.twolinks .go{padding:10px;font-size:14px}.twolinks{gap:6px}
+}
+.locations{margin:16px 0 -12px;font-size:14px}.locations summary{cursor:pointer;color:#12589f;font-weight:700}.locations .record strong{width:6em}.locations .record{gap:12px}.termsteps .go{margin:8px 0;padding:9px 14px}

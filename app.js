@@ -45,7 +45,7 @@ function home(){
  ${chart(v,year-2000,digits[metric],metric)}
  <div class="row sub"><a href="#sources">来源与核验 ↗</a><a class="more" href="#atlas/${year}/${metric}">打开逐年图集 ${arrow}</a></div></div></div>
  <div class="mapframe">${county()}${controller()}</div></section>
- <section id="route" class="roadmap"><div class="row"><h2>研究路线</h2><a class="more" href="#overview">查看环节衔接 ${arrow}</a></div>
+ <section id="route" class="roadmap"><div class="row"><h2>研究路线</h2><a class="more" href="#overview">查看全部步骤 ${arrow}</a></div>
  <div class="toc">${chapters.map((c,i)=>`<a href="#step/${i+1}"><div class="row"><span class="seq">${no(i)}</span>${status(i)}</div><strong>${short[i]} ${arrow}</strong><p>${['县界、分类与面积权重','转移矩阵与损失新增','六项指标与连接位置','候选因子与数据覆盖','回测与模型对比方案','气候与放牧情景设计'][i]}</p></a>`).join('')}</div>
  <div class="feature"><div><span class="eyeline">专题研究</span><h2>两片湿地怎样重新相连？</h2><p>2015 年旧通路断开。2019 年，两片主体在距旧断点 371.76 m 处重新相接。</p></div>${goto('event','查看关键格与换格试验')}</div></section></div>`
 }
@@ -108,6 +108,9 @@ const notes=[
 ]
 function sourceLine(s){return `<div class="citation"><a href="#sources">查来源 ↗</a><span>${s}</span></div>`}
 function termSource(k,i){
+ if(k==='Kendall 秩相关')return '趋势与阶段分解 · 全期趋势 I2。08-趋势与阶段分解.py。'
+ if(k==='openpyxl')return '运行-逐年景观格局.py · load_workbook。'
+ if(k==='波段')return '湿地与驱动因子核查 · 逐文件、口径。'
  if(k==='网格对齐')return '原始网格与投影核验.csv、原始网格关键位置.csv、23-核查原始网格与投影.py。网站另核对 21 个年份的县域土地覆盖图及两级分类图，共 63 份栅格的坐标变换。'
  const fi=factors.findIndex(a=>a[0]===k)
  if(fi>=0){
@@ -138,13 +141,93 @@ function table(heads,rows,kind=''){
  return `<div class="scroll" tabindex="0"><table class="${kind}"><thead><tr>${heads.map((n,j)=>`<th scope="col" class="${classes[j]}">${n}</th>`).join('')}</tr></thead><tbody>${rows.map((row,i)=>`<tr>${row.map((v,j)=>`<td class="${classes[j]}">${kind==='matrix'&&j?`<button data-cell="${i}-${j-1}">${v}</button>`:v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${kind==='matrix'?'<div id="cell" aria-live="polite"></div>':''}`
 }
 const goto=(to,title)=>`<a class="go" href="#${to}">${title} ${arrow}</a>`
-function overview(){return page(-1,crumb()+'<h1>技术路线</h1><p class="lead">先确定哪些格子属于湿地，再从同一套年度图分别读出面积变化和空间连接。两条线在驱动因素分析中汇合。</p>'+chapters.map((c,i)=>`<section class="part"><h2>${no(i)}　${chapter(i)} ${status(i)}</h2>${flow(i)}${goto('step/'+(i+1),'展开'+c[0])}</section>`).join(''))}
+const stepURL=(i,j)=>'step/'+(i+1)+'/'+(j+1)
+const planned=(i,j)=>i>=4||i===3&&j>=2
+const procedureIndex=i=>`<div class="procindex">${workflow[i].map(([name],j)=>`<a href="#${stepURL(i,j)}"><b>${no(j)}</b><span>${name}${i===3?`<small>${j<2?'已核查':'方案'}</small>`:''}</span></a>`).join('')}</div>`
+function overview(){
+ const node=(i,label)=>chapter(i,`<strong>${no(i)}　${short[i]}</strong><span>${label}</span>`)
+ return page(-1,`${crumb()}<h1>技术路线</h1><p class="lead">六个环节，${workflow.flat().length} 个步骤。点环节查看完整操作，或从下方目录直接进入某一步。</p>
+ <div class="branches">
+ ${node(0,'年度分类图 · 逐格面积权重')}
+ <div class="fork"><div>${node(1,'两年叠加，识别损失和新增')}<small>↓　变化位置与面积</small></div><div>${node(2,'逐年识别斑块，追踪连接')}<small>↓　期初局部格局待提取</small></div></div>
+ ${node(3,'核查资料，准备配对格网样本')}
+ <div class="tail">${node(4,'比较预测误差与变量贡献')}${arrow}${node(5,'比较气候和放牧条件')}</div></div>
+ <p>环节 02 的面积表用来核对环节 03 的斑块总面积。两条线都读环节 01 的年度图。到环节 04，再把变化位置与期初状态按格网和年份配对。</p>
+ ${chapters.map((c,i)=>`<section class="part"><h2>${no(i)}　${chapter(i)} ${status(i)}</h2>${flow(i)}${procedureIndex(i)}${goto('step/'+(i+1),'完整阅读 · '+workflow[i].length+' 步')}</section>`).join('')}`)
+}
 const classTable=()=>table(['一级分类','一级码','二级分类','二级码','TPLUCD 原码'],data.codes.map(([a,b,c,d,e])=>[b,a,term(d),c,e]))
+let workedPeriod=18
+function calculation(k){
+ const [a,b,keep,loss,gain,net]=data.periods[k],m=data.m1[k],n=data.m2[k]
+ const row=3+k*8,sub=3+k*13,r=k+2
+ const [lr,gr,nr]=data.rates[k],start=data.land[a-2000][0],end=data.land[b-2000][0]
+ return `<p>先打开「一级转移矩阵」，找到 ${a}—${b} 年。沿第 ${row} 行看期初湿地去了哪里，沿 B 列看期末湿地从哪里来。</p>
+ ${table(['面积项','一级矩阵取数','结果 / km²','增减表'],[
+ ['期初','G'+row,num(m[0][5],6),'E'+r],['期末','B'+(row+5),num(m[5][0],6),'F'+r],['保持','B'+row,num(keep,6),'G'+r],
+ ['损失',`G${row} − B${row}`,num(loss,6),'H'+r],['新增',`B${row+5} − B${row}`,num(gain,6),'I'+r],['净变化',`B${row+5} − G${row}`,num(net,6),'J'+r]
+ ])}
+ <p>再查「二级转移矩阵」B${sub} 至 C${sub+1}。把下面四个数相加，就能核对上表的保持面积。</p>
+ ${table(['期初 / 期末','水体 / km²','湿地类 / km²'],['水体','湿地类'].map((t,j)=>[t,num(n[j][0],6),num(n[j][1],6)]))}
+ <p>水体与湿地类互转合计 <strong>${num(n[0][1]+n[1][0],6)} km²</strong>，这部分在一级仍是湿地。</p>
+ <p>「一级损失与新增」第 ${r} 行的损失率为 ${num(100*lr,3)}%，新增率为 ${num(100*gr,3)}%。净变化率为 ${num(100*nr,3)}%。</p><p>按「一级面积」B${b-1998} 减 B${a-1998}，再除以期初面积和 ${b-a} 年。复算的年均动态度为 <strong>${num((end-start)/start*100/(b-a),4)}% / 年</strong>，可对照「一级年均动态度」D${r}。</p>
+ <small>面积及变化率取自项目表。子类互转合计、年均动态度由网页按原值复算。面积显示六位小数。</small>
+ <div class="twolinks">${goto('matrix/'+k+'/0','查一级原表') }${goto('matrix/'+k+'/1','查二级原表')}</div>`
+}
+function supplement(i,j){
+ if(i===0&&j===3)return classTable()
+ if(i===1&&j===2)return `<div class="worked"><div class="row"><h3>跟着原表算一次</h3><select id="workedPeriod" aria-label="切换算例时段">${options(data.periods.map(([a,b])=>a+' — '+b+' 年'),workedPeriod)}</select></div><div id="calculation" aria-live="polite">${calculation(workedPeriod)}</div></div>`
+ if(i===2&&j===6){
+ const pair=[18,19],delta=a=>a[1]-a[0]
+ const read=(label,a,d)=>[label,...a.map(v=>num(v,d)),(delta(a)>0?'+':'')+num(delta(a),d)]
+ return `<div class="worked"><h3>同样两年，为什么最大斑块增幅更大？</h3>
+ ${table(['八邻域','2018 年','2019 年','变化量'],[
+ read('湿地总面积 / km²',pair.map(t=>data.land[t][0]),2),
+ read('最大斑块 / km²',pair.map(t=>data.max[8][t]),2),
+ read('NP / 个',pair.map(t=>data.metrics[8][t][0]),0),
+ read('LPI / %',pair.map(t=>data.metrics[8][t][1]),4)])}
+ <small>前两列取自项目表，网页用原值计算差值。LPI 的变化量以百分点计。</small>
+ <p>原来单独计数的西侧湿地，重连后也计入最大斑块。这个变化会放大最大斑块的增幅，而全县面积只统计实际转入与转出。</p>
+ <div class="twolinks">${goto('step/2/3','回看增减算法')}${goto('atlas/2019/2/8','在地图上看 LPI')}</div></div>`
+ }
+ if(i===2&&j===7)return goto('event','专题 · 2015 年分离与 2019 年重连')
+ if(i===3&&j===1)return `<details class="moretext"><summary>查阅 22 项候选因子和各自的用法</summary>${table(['因子','简写或类别','含义'],factors.map(([n,a,d])=>[term(n),a,d]),'factors')}</details>`
+ return ''
+}
+function procedure(i,j,[name,input,tool,why,steps,result,next,source]){
+ const plan=planned(i,j)
+ return `<section class="procedure" id="op-${j+1}">
+ <div class="row"><a class="opnum" href="#${stepURL(i,j)}">${no(i)} · ${no(j)}　${plan?'方案':i===3?'已核查':chapters[i][1]}</a><a href="#step/${i+1}">本节目录 ↑</a></div>
+ <h2>${name}</h2>
+ <dl><dt>输入与位置</dt><dd>${link(input)}</dd><dt>${plan?'可用工具':'软件与工具'}</dt><dd>${link(tool)}</dd></dl>
+ <h3>原理</h3><p>${link(why)}</p>
+ <h3>${plan?'拟处理过程':'处理过程'}</h3><ol>${steps.split('~').map(s=>`<li>${link(s)}</li>`).join('')}</ol>
+ <div class="outcome"><strong>${plan?'预计产出':'得到什么'}</strong><p>${link(result)}</p><strong>下一步怎么用</strong><p>${link(next)}</p></div>
+ ${sourceLine(source)}${supplement(i,j)}</section>`
+}
+const changeFile='湿地时空变化 / 若尔盖县2000—2020年两级分类与湿地变化.xlsx'
+const folders=[
+ [['年度原图','原始数据 / 分析线 / 湿地分布 / Zenodo-TPLUCD青藏高原土地覆盖（2000-2020）'],['对照资料','湿地时空变化 / 数据源对照'],['两级分类','湿地时空变化 / 湿地主体-TPLUCD'],['核验用表',changeFile],['分类脚本','A-代码 / 湿地时空变化 / 01-两级分类.py']],
+ [['正式表',changeFile],['变化图','湿地时空变化 / 损失与新增'],['出图用表','湿地时空变化 / 出图数据 / 若尔盖县湿地时空变化作图数据.xlsx'],['处理脚本','A-代码 / 湿地时空变化 / 01 至 03、06 至 08 号文件']],
+ [['核验面积',changeFile],['景观格局表','景观格局分析 / 2000—2020年若尔盖县景观格局.xlsx'],['趋势与分解','景观格局分析 / 趋势与连通位置 / 趋势与阶段分解.xlsx'],['连接试验','景观格局分析 / 出图数据 / 05-分离与重连作图数据.xlsx'],['处理脚本','A-代码 / 景观格局分析 / 运行-逐年景观格局.py 及各指标脚本']],
+ [['核查用表','湿地时空变化 / 湿地与驱动因子核查.xlsx'],['核查脚本','A-代码 / 湿地时空变化 / 04-因子核查.py、05-生成核查表.mjs'],['方案资料','数据整理.xlsx · 分析线']]
+]
+function locations(i){
+ if(!folders[i])return ''
+ return `<details class="locations"><summary>在项目里找原图、脚本与工作表</summary>
+ <p>下列路径从「二次处理（2）」开始。${i===0?'年度原图从同级「原始数据」开始。':i===3?'方案资料位于项目文档目录。':''}</p>${folders[i].map(([a,b])=>`<div class="record"><strong>${a}</strong><span>${b}</span></div>`).join('')}</details>`
+}
+function termSteps(k,i){
+ const hits=workflow[i].map((row,j)=>row.slice(0,7).join('').includes(k)?goto(stepURL(i,j),row[0]):'').filter(Boolean)
+ return hits.length?`<div class="termsteps">${hits.slice(0,3).join('')}</div>`:''
+}
 function stage(i){
  const c=chapters[i]
- const extra=[classTable,()=>goto('matrix','查看 25 个时段的转移矩阵'),()=>goto('event','专题 · 2015 年分离与 2019 年重连'),()=>'<h2>22 项候选因子</h2>'+table(['因子','简写或类别','含义'],factors.map(([n,a,d])=>[term(n),a,d]),'factors'),()=>'',()=> ''][i]()
- return page(i,`${crumb()}<div class="kicker">研究环节　${no(i)} / 06　${status(i)}</div><h1>${c[0]}</h1><p class="lead">${c[2]}</p>${i>=4?'<p class="plan">以下是技术路线的设计说明。当前两级分类尚无这一环节的结果表，旧版三分类成果见<a href="#archive">旧版研究记录</a>。</p>':i===3?'<p class="plan">现有成果为资料核查表。格网关联、三种方法的排序和交互分析属于后续方案。</p>':''}${flow(i)}${list(c[7].split('|'))}
- ${[8,10,12].map(j=>`<h2>${c[j]}</h2><p>${link(c[j+1])}</p>${j===(i===0?10:12)?extra:''}`).join('')}
+ return page(i,`${crumb()}<div class="kicker">研究环节　${no(i)} / 06　${status(i)}</div><h1>${c[0]}</h1><p class="lead">${c[2]}</p>
+ ${i>=4?'<p class="plan">以下为路线方案。当前两级分类尚无这一环节的结果表，早期三分类成果见<a href="#archive">旧版研究记录</a>。</p>':i===3?'<p class="plan">前两步已有资料核查表。后三步为格网配对和驱动分析方案。</p>':''}
+ ${procedureIndex(i)}
+ <div class="trail"><b>从哪里来</b><span>${link(c[3])}</span><b>结果用途</b><span>${link(c[6])}</span></div>
+ ${locations(i)}${workflow[i].map((step,j)=>procedure(i,j,step)).join('')}
+ <details class="moretext"><summary>${i<3?'研究结果解读':'本节要点回顾'}</summary>${[8,10,12].map(j=>`<h3>${c[j]}</h3><p>${link(c[j+1])}</p>`).join('')}</details>
  ${i<3?goto('atlas','逐年对照地图和六项指标'):goto('archive','旧版研究记录 · 三分类回测与放牧情景')}
  <h2>本节术语</h2>${list(keys.filter(k=>terms[k].i===i&&!factors.some(a=>a[0]===k)))}
  ${sourceLine(notes[i])}<div class="row pager">${i?chapter(i-1,'← '+short[i-1]):'<a href="#overview">← 完整路线</a>'}${i<5?chapter(i+1,short[i+1]+' →'):'<a href="#home">回到首页 →</a>'}</div>`)
@@ -156,7 +239,7 @@ function entry(k){
  return page(i,`${crumb(chapter(i))}<div class="kicker">术语索引　/　${short[i]}</div><h1>${k}</h1>${alias?`<small>${alias}</small>`:''}<p class="lead">${link(desc,k)}</p><h2>${['PyTorch','xarray'].includes(k)?'可选用法，未确认项目采用':i>=4&&!['面积误差','总体精度','Kappa'].includes(k)?'技术路线中的用途':i>=4?'旧版三分类回测':'在若尔盖怎么看'}</h2><p>${link(example,k)}</p>${k==='网格对齐'?gridEvidence():''}
  ${m>=0?chart(data.metrics[8].map(a=>a[m]),20,digits[m+1],m+1)+goto('atlas/2020/'+(m+1),'逐年比较'+k+' · 八邻域与四邻域'):''}
  <h2>${i>=3?'可选操作方法':'操作说明'}</h2><p>${link(tool,k)}</p>
- <h2>在技术路线中的位置</h2><p>${chapter(i)}　${link(c[6],k)}</p>
+ <h2>在技术路线中的位置</h2><p>${chapter(i)}　${link(c[6],k)}</p>${termSteps(k,i)}
  ${i===2?goto('event','查看分离与重连专题'):i===1||classNames[1].includes(k)?goto('matrix','查询地类转移矩阵'):goto('step/'+(i+1),'回到'+c[0])}
  <h2>相关术语</h2>${list([...new Set([...related,...c[7].split('|')])].filter(a=>a!==k).slice(0,8))}${sourceLine(termSource(k,i))}`)
 }
@@ -188,7 +271,7 @@ function eventPage(){
 function archive(){return page(-1,crumb()+'<h1>旧版研究记录</h1><p class="lead">2026 年 9 月的工作以 TPDC 三分类为基础，已经做过驱动分析、2020 年回测和 2030 年放牧情景试算。这里保留当时的问题和结果，方便理解新一轮研究为何要重新验证。</p><h2>两版从哪里分开</h2>'+table(['项目','旧版试算','当前主线'],[['主体','TPDC 三分类','TPLUCD 两级分类'],['湿地组成','水体与沼泽','水体与湿地类'],['县域面积 km²','10,358.00','10,331.06'],['2020 年湿地 km²','2,675.78','2,152.56']])+'<p>两版的分类来源、有效范围和面积算法同时改变。表中同一年两列面积的差值反映了口径差异。</p><h2>四个因子的探索</h2><p>'+link('旧版地理探测器以收缩像元占格网有效像元的比例为响应变量。全样本下，年平均气温、放牧强度、NDVI 趋势、年降水量的 q 依次为 0.0749、0.0258、0.0233 和 0.0015。当前方案扩大到 22 项候选因子，并将新增和损失分开。')+'</p><h2>用 2015 年以前及当年的样本预测 2020 年</h2><p>'+link('每个目标像元读取此前连续六年 3 × 3 窗口的分类和同期四项环境因子。CNN-LSTM 用两层卷积读空间邻域，96 个隐藏单元的时序层读年份，再输出三类概率。自 2015 年滚动外推五步，旧版总体精度为 92.02%，Kappa 为 0.7990。')+'</p><h2>两组放牧条件下的 2030 年试算</h2><p>基准组沿用 2000—2020 年逐像元趋势外推。约束组把放牧强度最高四分之一地区的未来强度压到全域中位数，两组都从 2020 年滚动十步。</p>'+table(['旧版情景','水体 km²','沼泽 km²','湿地合计 km²'],[['自然放牧','136.10','2,775.47','2,911.56'],['放牧约束','135.51','2,775.91','2,911.41']])+'<p>按原表合计，约束组的湿地合计略低于自然放牧组。分开看，约束组的水体面积较小，沼泽面积较大。各列独立舍入。</p><p class="source">依据　旧版 CNN-LSTM 预测数据说明及论文统计表 4、9、10、11、12</p>'+goto('step/5','回到当前验证方案'))}
 const dialog=$('dialog')
 function search(q){
- const items=[...chapters.map((c,i)=>[c[0],'step/'+(i+1),'研究环节',c.join('')]),['旧版研究记录','archive','历史试算','2020 2030 旧版'],['分离与重连专题','event','研究专题','2015 2019 水文连通'],['逐年图集','atlas','研究数据','地图'],['地类转移矩阵','matrix','研究数据','转入 转出'],...keys.map(k=>[k,'term/'+encodeURIComponent(k),short[terms[k].i],Object.values(terms[k]).join(' ')])]
+ const items=[...chapters.map((c,i)=>[c[0],'step/'+(i+1),'研究环节',c.join('')]),['旧版研究记录','archive','历史试算','2020 2030 旧版'],['分离与重连专题','event','研究专题','2015 2019 水文连通'],['逐年图集','atlas','研究数据','地图'],['地类转移矩阵','matrix','研究数据','转入 转出'],...workflow.flatMap((group,i)=>group.map((step,j)=>[step[0],stepURL(i,j),short[i]+' · '+no(j),step.slice(1).join(' ')])),...keys.map(k=>[k,'term/'+encodeURIComponent(k),short[terms[k].i],Object.values(terms[k]).join(' ')])]
  const found=items.filter(r=>(r[0]+r[3]).toLowerCase().includes(q)).sort((a,b)=>Number(b[0].toLowerCase().includes(q))-Number(a[0].toLowerCase().includes(q)))
  $('#results').innerHTML=found.map(([name,to,part])=>`<a href="#${to}">${name}<small>${part} ↗</small></a>`).join('')||'<p>没有找到匹配内容</p>'
 }
@@ -207,7 +290,10 @@ function render(reset=true){
   if(reset){year=/^20(0\d|1\d|20)$/.test(id)?+id:2020;metric=/^[0-6]$/.test(m)?+m:0;hood=h==='4'?4:8}
   html=atlas();focus='#atlas'
  }else if(mode==='terms'){html=termsPage();focus='#terms'}
- else if(mode==='matrix'){html=matrix();focus='#matrix'}
+ else if(mode==='matrix'){
+  if(reset&&data.periods[+id]&&Number.isInteger(+id)){period=+id;level=m==='1'?1:0}
+  html=matrix();focus='#matrix'
+ }
  else if(mode==='archive')html=archive()
  else if(mode==='sources'){html=sources();focus='#sources'}
  else if(mode==='event'){html=eventPage();focus='#overview'}
@@ -218,9 +304,16 @@ function render(reset=true){
  app.innerHTML=html
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash===focus))
  document.title=($('h1')?.textContent||'研究')+' · 若尔盖湿地'
- if(reset){if(mode==='route')$('#route').scrollIntoView();else window.scrollTo(0,0)}
+ if(reset)positionPage()
+}
+function positionPage(){
+ const [mode,,m]=path()
+ const target=mode==='route'?$('#route'):mode==='step'&&/^[1-9]$/.test(m)?$('#op-'+m):null
+ if(target)target.scrollIntoView()
+ else window.scrollTo(0,0)
 }
 function refresh(){
+ if(path()[0]==='matrix')history.replaceState(null,'','#matrix/'+period+'/'+level)
  if(document.querySelector('.county'))history.replaceState(null,'',`#${path()[0]==='atlas'?'atlas':'home'}/${year}/${metric}/${hood}`)
  render(false)
 }
@@ -262,12 +355,13 @@ app.oninput=e=>{
  }
 }
 app.onchange=e=>{
+ if(e.target.id==='workedPeriod'){workedPeriod=+e.target.value;$('#calculation').innerHTML=calculation(workedPeriod)}
  if(e.target.id==='pick'){metric=+e.target.value;refresh();$('#pick').focus({preventScroll:true})}
  if(e.target.id==='period'){period=+e.target.value;refresh();$('#period').focus({preventScroll:true})}
  if(e.target.id==='year'){refresh();$('#year').focus({preventScroll:true})}
 }
 window.onhashchange=()=>render()
-document.addEventListener('click',e=>{let a=e.target.closest('a');if(a&&a.hash&&a.hash===location.hash&&!e.defaultPrevented){if(a.hash==='#route')$('#route').scrollIntoView();else window.scrollTo(0,0)}})
+document.addEventListener('click',e=>{let a=e.target.closest('a');if(a&&a.hash&&a.hash===location.hash&&!e.defaultPrevented){positionPage()}})
 render()
 function gridEvidence(){
  return `<h2>同一地点，两种网格</h2>
