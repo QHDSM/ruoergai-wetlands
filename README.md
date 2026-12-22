@@ -2,7 +2,7 @@
 
 [打开网站](https://qhdsm.github.io/ruoergai-wetlands/) · [技术路线](https://qhdsm.github.io/ruoergai-wetlands/#overview) · [逐年图集](https://qhdsm.github.io/ruoergai-wetlands/#atlas) · [术语索引](https://qhdsm.github.io/ruoergai-wetlands/#terms)
 
-以 2000—2020 年 TPLUCD 两级分类为主线，介绍若尔盖县湿地时空变化、景观格局与后续研究设计。内容依据 2026 年 12 月 20 日的项目记录。
+以 2000—2020 年 TPLUCD 两级分类为主线，介绍若尔盖县湿地时空变化、景观格局与后续研究设计。内容已同步湿地时空变化和景观格局分析的全流程核查及论文正文。
 
 - 六个环节共 30 步，逐步列明输入位置、工具、原理、操作、产出、衔接和依据。可切换 25 个时段[核对湿地增减](https://qhdsm.github.io/ruoergai-wetlands/#step/2/3)。
 - 21 年地图与六项景观指数支持逐年浏览，可切换四邻域和八邻域。
